@@ -1,0 +1,103 @@
+<?php
+session_start();
+include "../koneksi.php"; // koneksi ke database
+
+// Cek apakah admin sudah login
+if (!isset($_SESSION['admin'])) {
+    header("Location: login_admin.php");
+    exit;
+}
+
+// Ambil data tiket dari database
+$query = "SELECT * FROM tiket ORDER BY tanggal ASC";
+$result = mysqli_query($conn, $query);
+?>
+    <!DOCTYPE html>
+    <html lang="id">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kelola Tiket Penerbangan</title>
+
+        <link rel="stylesheet" href="../css/admin_tiket.css">
+    </head>
+
+    <body>
+
+        <!-- HEADER -->
+        <header class="header">
+            <h2>Kelola Tiket Penerbangan</h2>
+            <button class="logout" onclick="window.location.href='logout_admin.php'">Logout</button>
+        </header>
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <a href="admin_dashboard.php">📊 Dashboard</a>
+            <a href="#" class="active">🛫 Tiket Penerbangan</a>
+            <a href="admin_destinasi.php">📍 Destinasi</a>
+            <a href="admin_user.php">👤 Kelola User</a>
+            <a href="admin_admin.php">🧑‍💼 Kelola Admin</a>
+        </aside>
+
+        <!-- CONTENT -->
+        <main class="content">
+            <div class="top-bar">
+                <h3>Daftar Tiket Penerbangan</h3>
+                <button class="add-btn" onclick="window.location.href='tambah_tiket.php'">+ Tambah Tiket</button>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Maskapai</th>
+                        <th>Asal</th>
+                        <th>Tujuan</th>
+                        <th>Tanggal</th>
+                        <th>Harga</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <?php 
+                if (mysqli_num_rows($result) > 0):
+                    while ($row = mysqli_fetch_assoc($result)):
+                ?>
+                    <tr>
+                        <td>
+                            <?= $row['maskapai'] ?>
+                        </td>
+                        <td>
+                            <?= $row['asal'] ?>
+                        </td>
+                        <td>
+                            <?= $row['tujuan'] ?>
+                        </td>
+                        <td>
+                            <?= $row['tanggal'] ?>
+                        </td>
+                        <td>
+                            <?= number_format($row['harga'], 0, ',', '.') ?>
+                        </td>
+
+                        <td>
+                            <button class="edit" onclick="window.location.href='edit_tiket.php?id=<?= $row['id'] ?>'">Edit</button>
+                            <button class="delete" onclick="if(confirm('Yakin hapus tiket ini?')) window.location.href='hapus_tiket.php?id=<?= $row['id'] ?>'">Hapus</button>
+                        </td>
+                    </tr>
+                    <?php 
+                    endwhile;
+                else:
+                ?>
+                    <tr>
+                        <td colspan="6" style="text-align:center;">Belum ada tiket tersedia</td>
+                    </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </main>
+
+    </body>
+
+    </html>
